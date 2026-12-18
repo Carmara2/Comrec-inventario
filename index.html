@@ -481,6 +481,31 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
 .mat-toggle.activo:hover { background: var(--rojo); color: #fff; }
 .mat-toggle.inactivo { background: #e8f5e8; color: var(--verde-btn); }
 .mat-toggle.inactivo:hover { background: var(--verde-btn); color: #fff; }
+/* ── DISCREPANCIAS DEL PDF ── */
+.disc-badge { background:#f0b44c; color:#3d2a00; border-radius:10px; padding:1px 7px; font-size:0.7rem; font-weight:800; margin-left:4px; }
+.aviso-disc { background:#fff4e0; border:1.5px solid #f0b44c; border-radius:8px; padding:12px 18px; margin-bottom:16px; color:#8a5a00; font-size:0.86rem; font-weight:600; cursor:pointer; }
+.aviso-disc:hover { background:#ffe9c2; }
+.disc-cab { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; background:var(--blanco); border-radius:10px; box-shadow:var(--sombra); padding:16px 20px; margin-bottom:16px; }
+.disc-cab h3 { font-size:1rem; color:var(--azul-oscuro); margin-bottom:4px; }
+.disc-cab p { font-size:0.8rem; color:var(--texto-suave); max-width:640px; }
+.disc-vacio { background:var(--blanco); border-radius:10px; box-shadow:var(--sombra); padding:28px; text-align:center; color:var(--texto-suave); font-size:0.88rem; }
+.disc-resumen { font-size:0.82rem; color:var(--texto-suave); margin:0 0 10px 2px; font-weight:600; }
+.disc-item { background:var(--blanco); border:1.5px solid var(--borde); border-left:5px solid #f0b44c; border-radius:8px; padding:14px 16px; margin-bottom:12px; box-shadow:var(--sombra); }
+.disc-item.resuelta { border-left-color:var(--verde-btn); }
+.disc-tit { font-weight:700; font-size:0.92rem; color:var(--azul-oscuro); }
+.disc-tag { display:inline-block; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.4px; padding:2px 7px; border-radius:10px; background:#eef3f6; color:var(--azul-medio); margin-left:6px; vertical-align:middle; }
+.disc-tag.tipo { background:#fff4e0; color:#8a5a00; }
+.disc-kg { font-size:0.86rem; margin:8px 0 2px; }
+.disc-kg b { font-variant-numeric:tabular-nums; }
+.disc-det { font-size:0.78rem; color:var(--texto-suave); margin-bottom:8px; }
+.disc-res { font-size:0.82rem; font-weight:700; color:var(--verde-btn); margin:6px 0; }
+.disc-opciones { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.disc-op { display:flex; align-items:center; gap:6px; border:1.5px solid var(--borde); border-radius:6px; padding:7px 10px; font-size:0.82rem; cursor:pointer; background:#fafcfd; }
+.disc-op input[type=radio] { accent-color: var(--azul-medio); }
+.disc-op input[type=text] { width:110px; padding:5px 8px; border:1.5px solid var(--borde); border-radius:5px; font-family:inherit; font-size:0.84rem; }
+.disc-pie { display:flex; gap:8px; margin-top:10px; align-items:center; }
+.disc-nota { flex:1; padding:8px 10px; border:1.5px solid var(--borde); border-radius:6px; font-family:inherit; font-size:0.84rem; }
+
 /* ── RESPONSIVE (tablet y móvil) ───────────────────── */
 @media (max-width: 900px) {
   body { display: block; }
@@ -505,6 +530,13 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
   .mes-bar .spacer { display: none; }
   .mes-bar .btn-danger { width: 100%; justify-content: center; padding: 10px; }
   .mes-bar .btn-pdf { width: 100%; justify-content: center; padding: 10px; }
+  .disc-cab { flex-direction: column; }
+  .disc-op { width: 100%; }
+  .disc-op { white-space: nowrap; }
+  .disc-op input[type=text] { flex: 1; width: auto; min-width: 0; font-size: 16px; }
+  .disc-pie { flex-direction: column; align-items: stretch; }
+  .disc-nota { font-size: 16px; }
+  .disc-pie .btn { justify-content: center; padding: 10px; }
   /* Campos a 16px: evita el zoom automático del iPhone */
   .mes-bar select, .mes-bar input, .card-fields select, .card-fields input[type=text], .card-fields input[type=number] { font-size: 16px; padding: 9px 10px; }
   .tab-btn { padding: 10px 14px; }
@@ -553,6 +585,10 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
       <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
       Materiales
     </div>
+    <div class="nav-item" data-section="discrepancias" onclick="cambiarSeccion('discrepancias')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Discrepancias <span id="disc-badge" class="disc-badge" style="display:none"></span>
+    </div>
 
   </div>
 </nav>
@@ -599,6 +635,9 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
         Inmobilizar mes
       </button>
     </div>
+
+    <!-- Aviso de discrepancias del PDF -->
+    <div id="aviso-disc" class="aviso-disc" style="display:none" onclick="cambiarSeccion('discrepancias')"></div>
 
     <!-- Alerta mes bloqueado -->
     <div id="alerta-bloq" style="display:none; background:#fde8e8; border:1.5px solid var(--rojo); border-radius:8px; padding:12px 18px; margin-bottom:16px; color:var(--rojo); font-size:0.86rem; font-weight:600;">
@@ -685,6 +724,18 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- ══ SECCIÓN: DISCREPANCIAS ══════════════════════ -->
+  <div id="sec-discrepancias" class="section">
+    <div class="disc-cab">
+      <div>
+        <h3 id="disc-titulo">Discrepancias</h3>
+        <p>Claude compara el PDF guardado con el inventario y apunta aquí cada diferencia. Elige qué es lo correcto: si eliges la hoja u otro valor, se corrige el inventario.</p>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="recargarDiscrepancias()">↻ Actualizar</button>
+    </div>
+    <div id="disc-cuerpo"></div>
   </div>
 
   <!-- ══ SECCIÓN: HISTÓRICO ══════════════════════════ -->
@@ -829,11 +880,12 @@ function cambiarSeccion(sec) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('sec-' + sec).classList.add('active');
   document.querySelector(`[data-section="${sec}"]`).classList.add('active');
-  const titulos = { registro: 'Registro Mensual', historico: 'Histórico de Inventarios', materiales: 'Gestión de Materiales' };
+  const titulos = { registro: 'Registro Mensual', historico: 'Histórico de Inventarios', materiales: 'Gestión de Materiales', discrepancias: 'Discrepancias del PDF' };
   document.getElementById('header-titulo').textContent = titulos[sec] || sec;
 
   if (sec === 'historico') cargarHistorico();
   if (sec === 'materiales') cargarSeccionMateriales();
+  if (sec === 'discrepancias') renderDiscrepancias();
 }
 
 function cambiarPatio(idx) {
@@ -1021,6 +1073,7 @@ async function onCambioMes() {
   ocultarLoading();
 
   if (!data || !data.ok) { toast('Error al cargar inventario: ' + (data && data.error || 'sin respuesta'), 'error'); return; }
+  cargarDiscrepancias(mes, anyo);
 
   mesBloqueado = bData && bData.ok &&
     bData.bloqueados.some(b => parseInt(b.mes) === mes && parseInt(b.anyo) === anyo);
@@ -1688,6 +1741,105 @@ async function onPdfElegido(inp) {
     const msg = err.name === 'AbortError' ? 'El servidor no responde. Prueba otra vez.' : err.message;
     toast('❌ No se pudo guardar el PDF: ' + msg, 'error', 7000);
   }
+}
+
+// ═══════════════════════════════════════════════════════
+// DISCREPANCIAS DEL PDF (pestaña "Revisiones" de la hoja de cálculo)
+// ═══════════════════════════════════════════════════════
+let discrepancias = [], discBloqueado = false, discMes = null, discAnyo = null;
+const COLUMNA_TXT = { balas: 'Balas acabadas', suelto: 'Suelto', reembalar: 'Reembalar' };
+function kgDisc(v) {
+  if (v === '' || v === null || v === undefined || isNaN(Number(v))) return '—';
+  const n = Math.round(Number(v));
+  return (n < 0 ? '-' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' kg';
+}
+async function cargarDiscrepancias(mes, anyo) {
+  discrepancias = []; discMes = mes; discAnyo = anyo;
+  actualizarAvisoDisc();
+  let res;
+  try { res = await apiGet({ accion: 'getRevisiones', mes, anyo }); } catch (e) { return; }
+  if (!res || !res.ok || mes !== mesSeleccionado || anyo !== anyoSeleccionado) return;
+  discrepancias = res.revisiones || [];
+  discBloqueado = !!res.bloqueado;
+  actualizarAvisoDisc();
+  if (document.getElementById('sec-discrepancias').classList.contains('active')) renderDiscrepancias();
+}
+function recargarDiscrepancias() {
+  if (!mesSeleccionado || !anyoSeleccionado) { toast('Elige primero el mes en Registro Mensual', 'error'); return; }
+  cargarDiscrepancias(mesSeleccionado, anyoSeleccionado).then(renderDiscrepancias);
+}
+function actualizarAvisoDisc() {
+  const pend = discrepancias.filter(d => d.estado !== 'Resuelta').length;
+  const badge = document.getElementById('disc-badge');
+  badge.style.display = pend ? '' : 'none';
+  badge.textContent = pend;
+  const aviso = document.getElementById('aviso-disc');
+  aviso.style.display = pend ? 'block' : 'none';
+  aviso.textContent = `⚠️ Claude ha encontrado ${pend} discrepancia${pend > 1 ? 's' : ''} entre el PDF y el inventario de este mes. Pulsa aquí para revisarlas.`;
+}
+function renderDiscrepancias() {
+  const cont = document.getElementById('disc-cuerpo');
+  const tit = document.getElementById('disc-titulo');
+  if (!mesSeleccionado || !anyoSeleccionado) {
+    tit.textContent = 'Discrepancias';
+    cont.innerHTML = '<div class="disc-vacio">Elige primero el mes y el año en <b>Registro Mensual</b>.</div>';
+    return;
+  }
+  tit.textContent = `Discrepancias · ${MESES_NOMBRES[mesSeleccionado]} ${anyoSeleccionado}`;
+  if (discMes !== mesSeleccionado || discAnyo !== anyoSeleccionado) { cont.innerHTML = '<div class="disc-vacio">Cargando...</div>'; return; }
+  if (!discrepancias.length) {
+    cont.innerHTML = '<div class="disc-vacio">No hay discrepancias apuntadas para este mes.<br>Guarda el PDF con el botón <b>Guardar PDF</b> y Claude lo comprobará en unas 2 horas.</div>';
+    return;
+  }
+  const pend = discrepancias.filter(d => d.estado !== 'Resuelta').length;
+  let html = `<p class="disc-resumen">${pend} pendiente${pend === 1 ? '' : 's'} de ${discrepancias.length}${discBloqueado ? ' · Mes inmobilizado: solo se puede dejar lo de la app' : ''}</p>`;
+  html += discrepancias.map((d, i) => {
+    const resuelta = d.estado === 'Resuelta';
+    const col = COLUMNA_TXT[String(d.columna).toLowerCase()] || d.columna || '';
+    const hayHoja = d.hoja !== '' && d.hoja !== null && !isNaN(Number(d.hoja));
+    const sinCambio = discBloqueado ? 'disabled' : '';
+    return `<div class="disc-item ${resuelta ? 'resuelta' : ''}">
+      <div class="disc-tit">${esc(d.patio)} · ${esc(d.material)}${col ? `<span class="disc-tag">${esc(col)}</span>` : ''}${d.tipo ? `<span class="disc-tag tipo">${esc(d.tipo)}</span>` : ''}</div>
+      <div class="disc-kg">Hoja: <b>${kgDisc(d.hoja)}</b> · App: <b>${kgDisc(d.app)}</b> · Diferencia: <b>${kgDisc(d.diferencia)}</b></div>
+      ${d.detalle ? `<div class="disc-det">${esc(d.detalle)}</div>` : ''}
+      ${resuelta ? `<div class="disc-res">✓ ${esc(d.decision)}: ${kgDisc(d.valorFinal)}${d.nota ? ' · ' + esc(d.nota) : ''}</div>` : ''}
+      <div class="disc-opciones">
+        <label class="disc-op"><input type="radio" name="disc-${i}" value="app" ${resuelta ? '' : 'checked'}> Lo de la app es correcto (${kgDisc(d.app)})</label>
+        ${hayHoja ? `<label class="disc-op"><input type="radio" name="disc-${i}" value="hoja" ${sinCambio}> Poner lo de la hoja (${kgDisc(d.hoja)})</label>` : ''}
+        <label class="disc-op"><input type="radio" name="disc-${i}" value="otro" ${sinCambio}> Otro valor: <input type="text" inputmode="decimal" id="disc-valor-${i}" placeholder="kg" ${sinCambio} onfocus="document.querySelector('input[name=disc-${i}][value=otro]').checked=true"></label>
+      </div>
+      <div class="disc-pie">
+        <input class="disc-nota" id="disc-nota-${i}" placeholder="Nota (opcional): por qué" value="${esc(d.nota)}">
+        <button class="btn btn-primary btn-sm" onclick="resolverDiscrepancia(${i})">${resuelta ? 'Cambiar' : 'Aplicar'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  cont.innerHTML = html;
+}
+async function resolverDiscrepancia(i) {
+  const d = discrepancias[i];
+  const sel = document.querySelector(`input[name="disc-${i}"]:checked`);
+  if (!sel) { toast('Elige qué valor es el correcto', 'error'); return; }
+  const decision = sel.value;
+  const valor = document.getElementById('disc-valor-' + i).value.trim();
+  const nota = document.getElementById('disc-nota-' + i).value.trim();
+  if (decision === 'otro' && !valor) { toast('Escribe el valor correcto en kg', 'error'); return; }
+  if (decision !== 'app') {
+    const v = decision === 'hoja' ? kgDisc(d.hoja) : valor + ' kg';
+    if (!confirm(`Se cambiará el inventario:\n${d.patio} · ${d.material}\n${COLUMNA_TXT[String(d.columna).toLowerCase()] || d.columna}: ${v}\n\n¿Continuar?`)) return;
+  }
+  mostrarLoading('Guardando...');
+  let res;
+  try { res = await apiGet({ accion: 'resolverRevision', fila: d.fila, decision, valor, nota }); }
+  catch (e) { ocultarLoading(); toast('Error de conexión: ' + e.message, 'error'); return; }
+  ocultarLoading();
+  if (!res || !res.ok) { toast('No se pudo aplicar: ' + (res && res.error || 'sin respuesta'), 'error', 7000); return; }
+  d.estado = 'Resuelta'; d.decision = res.decision; d.valorFinal = res.valorFinal; d.nota = nota;
+  renderDiscrepancias(); actualizarAvisoDisc();
+  if (decision !== 'app') {
+    toast('✅ Inventario corregido', 'success');
+    onCambioMes();   // recarga el inventario del mes con el valor nuevo
+  } else toast('✅ Anotado', 'success');
 }
 </script>
 </body>
