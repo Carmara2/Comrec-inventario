@@ -481,6 +481,41 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
 .mat-toggle.activo:hover { background: var(--rojo); color: #fff; }
 .mat-toggle.inactivo { background: #e8f5e8; color: var(--verde-btn); }
 .mat-toggle.inactivo:hover { background: var(--verde-btn); color: #fff; }
+/* ── COMPARAR CON PDF ─────────────────────────────── */
+#modal-pdf { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:9998; align-items:center; justify-content:center; }
+#modal-pdf .pdf-box { background:#fff; border-radius:12px; width:900px; max-width:95vw; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 8px 40px rgba(0,0,0,0.2); }
+#modal-pdf .pdf-head { padding:16px 22px; border-bottom:1px solid var(--borde); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#modal-pdf .pdf-head h3 { font-size:1rem; color:var(--azul-oscuro); margin:0; }
+#modal-pdf .pdf-body { padding:16px 22px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+#modal-pdf .pdf-foot { padding:12px 22px; border-top:1px solid var(--borde); display:flex; justify-content:flex-end; gap:10px; }
+.pdf-resumen { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.pdf-chip { padding:6px 12px; border-radius:20px; font-size:0.8rem; font-weight:700; }
+.pdf-chip.ok { background:#e8f5e3; color:#1d6f42; }
+.pdf-chip.warn { background:#fff3cd; color:#8a6100; }
+.pdf-chip.err { background:#fde8e8; color:var(--rojo); }
+.pdf-chip.info { background:#e7f1f6; color:var(--azul-medio); }
+.pdf-sec { margin-bottom:18px; }
+.pdf-sec h4 { font-size:0.88rem; margin:0 0 8px; padding:7px 10px; border-radius:6px; }
+.pdf-sec.err h4 { background:#fde8e8; color:var(--rojo); }
+.pdf-sec.warn h4 { background:#fff3cd; color:#8a6100; }
+.pdf-sec.info h4 { background:#e7f1f6; color:var(--azul-medio); }
+.pdf-sec p.ayuda { font-size:0.78rem; color:var(--texto-suave); margin:0 0 8px; }
+.pdf-tabla { width:100%; border-collapse:collapse; font-size:0.8rem; }
+.pdf-tabla th { text-align:left; background:#f4f7f9; padding:6px 8px; font-weight:700; color:var(--texto-suave); }
+.pdf-tabla td { padding:6px 8px; border-top:1px solid var(--borde); vertical-align:top; }
+.pdf-tabla td.num { text-align:right; white-space:nowrap; }
+.pdf-tabla .dif { font-weight:700; color:var(--rojo); }
+.pdf-progreso { padding:30px 10px; text-align:center; color:var(--texto-suave); }
+.pdf-barra { height:8px; background:#e7f1f6; border-radius:4px; overflow:hidden; margin:14px auto 0; max-width:380px; }
+.pdf-barra > div { height:100%; width:0; background:var(--azul-medio); transition:width .3s; }
+.pdf-leido summary { cursor:pointer; font-size:0.85rem; font-weight:700; color:var(--azul-medio); padding:6px 0; }
+@media (max-width: 900px) {
+  .mes-bar .btn-pdf { width:100%; justify-content:center; padding:10px; }
+  #modal-pdf .pdf-box { max-width:100vw; max-height:100vh; height:100%; border-radius:0; }
+  #modal-pdf .pdf-head, #modal-pdf .pdf-body, #modal-pdf .pdf-foot { padding-left:12px; padding-right:12px; }
+  .pdf-tabla { min-width:520px; }
+  .pdf-tabla-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+}
 /* ── RESPONSIVE (tablet y móvil) ───────────────────── */
 @media (max-width: 900px) {
   body { display: block; }
@@ -588,6 +623,11 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
       <label>Año</label>
       <input id="inp-anyo" type="number" min="2020" max="2099" style="width:90px" onchange="onCambioMes()">
       <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm btn-pdf" onclick="abrirComparadorPdf()" title="Sube el inventario escaneado y compáralo con lo guardado">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+        Comparar con PDF
+      </button>
+      <input type="file" id="inp-pdf" accept="application/pdf,image/*" style="display:none" onchange="onPdfElegido(this)">
       <button class="btn btn-danger btn-sm" onclick="bloquearMes()">
         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
         Inmobilizar mes
@@ -752,6 +792,21 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
 
 <!-- ══ TOAST ════════════════════════════════════════════ -->
 <div id="toast"></div>
+
+<!-- ══ MODAL COMPARAR CON PDF ═══════════════════════════ -->
+<div id="modal-pdf">
+  <div class="pdf-box">
+    <div class="pdf-head">
+      <h3 id="pdf-titulo">Comparar con el PDF</h3>
+      <button class="btn btn-outline btn-sm" onclick="cerrarComparadorPdf()">Cerrar</button>
+    </div>
+    <div class="pdf-body" id="pdf-cuerpo"></div>
+    <div class="pdf-foot" id="pdf-pie" style="display:none">
+      <button class="btn btn-outline btn-sm" onclick="abrirComparadorPdf()">Comparar otro PDF</button>
+      <button class="btn btn-primary btn-sm" onclick="cerrarComparadorPdf()">Hecho</button>
+    </div>
+  </div>
+</div>
 
 <!-- ══ MODAL CONFIG ══════════════════════════════════════ -->
 <div id="modal-config" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9999;align-items:center;justify-content:center;">
@@ -1631,6 +1686,268 @@ async function toggleMaterial(idx) {
     toast((data && data.error) || 'Error', 'error');
   }
 }
+
+// ═══════════════════════════════════════════════════════
+// COMPARAR CON PDF ESCANEADO
+// Se sube el inventario escaneado (PDF o foto). Cada hoja se convierte en
+// imagen aquí, en el navegador, y se manda al Apps Script (accion=leerHoja),
+// que la pasa a Claude para leer lo escrito a mano. Después se compara lo
+// leído con lo guardado en la app para el mes elegido.
+// ═══════════════════════════════════════════════════════
+const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const PDF_LADO_MAX = 1568;          // px del lado largo de cada hoja enviada
+const PDF_HOJAS_A_LA_VEZ = 3;       // hojas que se leen en paralelo
+const PDF_TOLERANCIA_KG = 1;        // diferencias menores se consideran iguales
+const PDF_COLUMNAS = { balas: 'Balas acabadas', suelto: 'Suelto', reembalar: 'Reembalar' };
+
+function cargarScriptUnaVez(url) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[data-src="${url}"]`)) return resolve();
+    const s = document.createElement('script');
+    s.src = url; s.dataset.src = url;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('No se pudo cargar el lector de PDF. Revisa la conexión.'));
+    document.head.appendChild(s);
+  });
+}
+
+function abrirComparadorPdf() {
+  if (!mesSeleccionado || !anyoSeleccionado) { toast('Selecciona mes y año primero', 'error'); return; }
+  const inp = document.getElementById('inp-pdf');
+  inp.value = '';
+  inp.click();
+}
+
+function cerrarComparadorPdf() {
+  document.getElementById('modal-pdf').style.display = 'none';
+}
+
+function pdfMostrarProgreso(texto, fraccion) {
+  document.getElementById('pdf-pie').style.display = 'none';
+  document.getElementById('pdf-cuerpo').innerHTML = `
+    <div class="pdf-progreso">
+      <div class="spinner" style="width:28px;height:28px;border-width:3px;border-color:rgba(13,61,82,0.2);border-top-color:var(--azul-medio);display:inline-block;"></div>
+      <p style="margin-top:12px">${esc(texto)}</p>
+      <div class="pdf-barra"><div style="width:${Math.round((fraccion || 0) * 100)}%"></div></div>
+    </div>`;
+}
+
+function canvasAJpeg(canvas) {
+  return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+
+async function imagenAJpeg(file) {
+  const bmp = await createImageBitmap(file);
+  const esc_ = Math.min(1, PDF_LADO_MAX / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * esc_); c.height = Math.round(bmp.height * esc_);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  return canvasAJpeg(c);
+}
+
+async function archivoAImagenes(file, alAvanzar) {
+  const esPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if (!esPdf) return [await imagenAJpeg(file)];
+  await cargarScriptUnaVez(PDFJS_URL);
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+  const doc = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const imagenes = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    alAvanzar && alAvanzar(i, doc.numPages);
+    const page = await doc.getPage(i);
+    const vp1 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: PDF_LADO_MAX / Math.max(vp1.width, vp1.height) });
+    const c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    imagenes.push(canvasAJpeg(c));
+  }
+  return imagenes;
+}
+
+async function leerHojaEscaneada(b64, numHoja) {
+  const qs = new URLSearchParams({ accion: 'leerHoja', key: getApiKey() }).toString();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 180000);
+  try {
+    // Cuerpo en texto plano: así el navegador no hace consulta previa (CORS) al Apps Script
+    const r = await fetch(`${API_URL}?${qs}`, {
+      method: 'POST', redirect: 'follow', signal: controller.signal,
+      body: JSON.stringify({ imagen: b64, mediaType: 'image/jpeg', hoja: numHoja })
+    });
+    const res = JSON.parse(await r.text());
+    if (esErrorClave(res)) throw new Error('La clave de acceso no es correcta.');
+    if (!res.ok) throw new Error(res.error || 'Error al leer la hoja');
+    return res.hoja;
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('La lectura ha tardado demasiado.');
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function onPdfElegido(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const mes = mesSeleccionado, anyo = anyoSeleccionado;
+  document.getElementById('pdf-titulo').textContent = `Comparar con el PDF — ${MESES_NOMBRES[mes]} ${anyo}`;
+  document.getElementById('modal-pdf').style.display = 'flex';
+  pdfMostrarProgreso('Preparando el documento...', 0);
+
+  try {
+    const imagenes = await archivoAImagenes(file, (i, n) => pdfMostrarProgreso(`Preparando hoja ${i} de ${n}...`, 0));
+    const datosApp = apiGet({ accion: 'getInventario', mes, anyo });
+
+    const lecturas = new Array(imagenes.length);
+    let hechas = 0, siguiente = 0;
+    pdfMostrarProgreso(`Leyendo ${imagenes.length} hoja${imagenes.length > 1 ? 's' : ''}... (puede tardar un minuto)`, 0);
+    async function trabajador() {
+      while (siguiente < imagenes.length) {
+        const i = siguiente++;
+        try {
+          lecturas[i] = { hoja: i + 1, datos: await leerHojaEscaneada(imagenes[i], i + 1) };
+        } catch (err) {
+          lecturas[i] = { hoja: i + 1, error: err.message };
+        }
+        hechas++;
+        pdfMostrarProgreso(`Leídas ${hechas} de ${imagenes.length} hojas...`, hechas / imagenes.length);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(PDF_HOJAS_A_LA_VEZ, imagenes.length) }, trabajador));
+
+    const app = await datosApp;
+    if (!app || !app.ok) throw new Error('No se pudo cargar el inventario guardado: ' + (app && app.error || 'sin respuesta'));
+    if (lecturas.every(l => l.error)) throw new Error(lecturas[0].error);
+
+    renderComparacionPdf(compararConPdf(lecturas, app.filas || []), mes, anyo);
+  } catch (err) {
+    document.getElementById('pdf-cuerpo').innerHTML = `
+      <div class="pdf-sec err"><h4>No se ha podido hacer la comparación</h4>
+      <p style="font-size:0.85rem">${esc(err.message)}</p></div>`;
+    document.getElementById('pdf-pie').style.display = 'flex';
+  }
+}
+
+function kgDeLinea(l) {
+  return (l.partes || []).reduce((t, p) => t + (Number(p.n) || 0) * (Number(p.peso) || 0), 0);
+}
+function textoPartes(l) {
+  return (l.partes || []).map(p => (Number(p.n) === 1 ? fmtNum(p.peso) : `${fmtNum(p.n)} x ${fmtNum(p.peso)}`)).join(' + ');
+}
+function fmtNum(v) {
+  const n = Number(v) || 0, neg = n < 0, a = Math.abs(n);
+  const [ent, dec] = (Math.round(a * 1000) / 1000).toString().split('.');
+  return (neg ? '-' : '') + ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec ? ',' + dec : '');
+}
+function kgPdf(v) { return v ? fmtNum(v) + ' kg' : '—'; }
+function cantidadPdf(s) { return (s.expr && s.expr !== fmtNum(s.kg) ? esc(s.expr) + ' = ' : '') + kgPdf(s.kg); }
+function normMat(m) { return String(m || '').trim().toUpperCase(); }
+
+// Función pura: no toca la página. Devuelve las alertas de la comparación.
+function compararConPdf(lecturas, filasApp) {
+  const r = { coinciden: 0, diferencias: [], soloHoja: [], soloApp: [], sinMaterial: [], dudosas: [], sinPatio: [], erroresHoja: [], patiosSinHoja: [], leido: [] };
+  const leido = {};          // patio -> material -> {balas,suelto,reembalar}
+  const patiosLeidos = new Set();
+
+  lecturas.forEach(l => {
+    if (l.error) { r.erroresHoja.push({ hoja: l.hoja, error: l.error }); return; }
+    const d = l.datos || {};
+    const patio = PATIOS.includes(d.patio) ? d.patio : null;
+    if (!patio) r.sinPatio.push({ hoja: l.hoja, escrito: d.patio_escrito || '' });
+    else patiosLeidos.add(patio);
+    (d.lineas || []).forEach(li => {
+      const kg = kgDeLinea(li);
+      const col = PDF_COLUMNAS[li.columna] ? li.columna : 'balas';
+      const mat = normMat(li.material_app);
+      const item = { hoja: l.hoja, patio: patio || '?', impreso: li.fila_impresa || '', escrito: li.texto_escrito || '', material: mat, columna: col, kg, expr: textoPartes(li), seguro: li.seguro !== false, nota: li.nota || '' };
+      r.leido.push(item);
+      if (!item.seguro) r.dudosas.push(item);
+      if (!patio) return;
+      if (!mat) { r.sinMaterial.push(item); return; }
+      leido[patio] = leido[patio] || {};
+      leido[patio][mat] = leido[patio][mat] || { balas: 0, suelto: 0, reembalar: 0 };
+      leido[patio][mat][col] += kg;
+    });
+  });
+
+  const enApp = {};
+  filasApp.forEach(f => {
+    const p = f.patio, m = normMat(f.material);
+    enApp[p] = enApp[p] || {};
+    const v = enApp[p][m] = enApp[p][m] || { balas: 0, suelto: 0, reembalar: 0 };
+    v.balas += parseFloat(f.balas) || 0; v.suelto += parseFloat(f.suelto) || 0; v.reembalar += parseFloat(f.reembalar) || 0;
+  });
+  const total = v => v.balas + v.suelto + v.reembalar;
+
+  PATIOS.forEach(patio => {
+    if (!patiosLeidos.has(patio)) {
+      const mats = Object.values(enApp[patio] || {});
+      if (mats.some(v => total(v) > 0)) r.patiosSinHoja.push({ patio, kg: mats.reduce((t, v) => t + total(v), 0) });
+      return;
+    }
+    const mats = new Set([...Object.keys(leido[patio] || {}), ...Object.keys(enApp[patio] || {})]);
+    [...mats].sort().forEach(mat => {
+      const h = (leido[patio] || {})[mat] || { balas: 0, suelto: 0, reembalar: 0 };
+      const a = (enApp[patio] || {})[mat] || { balas: 0, suelto: 0, reembalar: 0 };
+      if (total(h) === 0 && total(a) === 0) return;
+      if (total(a) === 0) { r.soloHoja.push({ patio, material: mat, hoja: h }); return; }
+      if (total(h) === 0) { r.soloApp.push({ patio, material: mat, app: a }); return; }
+      const cols = Object.keys(PDF_COLUMNAS).filter(c => Math.abs(h[c] - a[c]) > PDF_TOLERANCIA_KG);
+      if (cols.length) r.diferencias.push({ patio, material: mat, hoja: h, app: a, cols });
+      else r.coinciden++;
+    });
+  });
+  return r;
+}
+
+function renderComparacionPdf(r, mes, anyo) {
+  const nAlertas = r.diferencias.length + r.soloHoja.length + r.soloApp.length + r.sinMaterial.length + r.sinPatio.length + r.erroresHoja.length;
+  const chip = (cls, txt) => `<span class="pdf-chip ${cls}">${txt}</span>`;
+  let html = '<div class="pdf-resumen">';
+  html += chip('ok', `✓ ${r.coinciden} coinciden`);
+  if (r.diferencias.length) html += chip('err', `${r.diferencias.length} con diferencias`);
+  if (r.soloHoja.length) html += chip('err', `${r.soloHoja.length} solo en la hoja`);
+  if (r.soloApp.length) html += chip('warn', `${r.soloApp.length} solo en la app`);
+  if (r.sinMaterial.length) html += chip('warn', `${r.sinMaterial.length} sin material`);
+  if (r.dudosas.length) html += chip('info', `${r.dudosas.length} lecturas dudosas`);
+  html += '</div>';
+  if (!nAlertas) html += `<div class="pdf-sec info"><h4>✅ Todo coincide con lo guardado en ${esc(MESES_NOMBRES[mes])} ${anyo}</h4></div>`;
+
+  const tabla = (cabecera, filas) => `<div class="pdf-tabla-wrap"><table class="pdf-tabla"><thead><tr>${cabecera.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${filas.join('')}</tbody></table></div>`;
+  const seccion = (cls, titulo, ayuda, contenido) => `<div class="pdf-sec ${cls}"><h4>${titulo}</h4>${ayuda ? `<p class="ayuda">${ayuda}</p>` : ''}${contenido}</div>`;
+  const kgCols = v => Object.keys(PDF_COLUMNAS).filter(c => v[c]).map(c => `${PDF_COLUMNAS[c]}: ${kgPdf(v[c])}`).join('<br>') || '—';
+
+  if (r.erroresHoja.length) html += seccion('err', 'Hojas que no se han podido leer', '', tabla(['Hoja', 'Problema'],
+    r.erroresHoja.map(e => `<tr><td>${e.hoja}</td><td>${esc(e.error)}</td></tr>`)));
+  if (r.sinPatio.length) html += seccion('err', 'Hojas sin patio reconocido', 'Sus cifras no se han comparado. Revisa que el patio esté escrito arriba.', tabla(['Hoja', 'Escrito arriba'],
+    r.sinPatio.map(s => `<tr><td>${s.hoja}</td><td>${esc(s.escrito) || '—'}</td></tr>`)));
+  if (r.diferencias.length) html += seccion('err', 'La hoja y la app no coinciden', '', tabla(['Patio', 'Material', 'Columna', 'Hoja', 'App', 'Diferencia'],
+    r.diferencias.flatMap(d => d.cols.map(c => `<tr><td>${esc(d.patio)}</td><td>${esc(d.material)}</td><td>${PDF_COLUMNAS[c]}</td>
+      <td class="num">${kgPdf(d.hoja[c])}</td><td class="num">${kgPdf(d.app[c])}</td><td class="num dif">${d.app[c] - d.hoja[c] > 0 ? '+' : ''}${fmtNum(d.app[c] - d.hoja[c])} kg</td></tr>`))));
+  if (r.soloHoja.length) html += seccion('err', 'Está en la hoja pero no en la app', '', tabla(['Patio', 'Material', 'En la hoja'],
+    r.soloHoja.map(s => `<tr><td>${esc(s.patio)}</td><td>${esc(s.material)}</td><td class="num">${kgCols(s.hoja)}</td></tr>`)));
+  if (r.soloApp.length) html += seccion('warn', 'Está en la app pero no en la hoja', '', tabla(['Patio', 'Material', 'En la app'],
+    r.soloApp.map(s => `<tr><td>${esc(s.patio)}</td><td>${esc(s.material)}</td><td class="num">${kgCols(s.app)}</td></tr>`)));
+  if (r.sinMaterial.length) html += seccion('warn', 'Apuntes sin material de la app', 'No se sabe a qué material de la app corresponden. Decide tú dónde van.', tabla(['Patio', 'Escrito', 'Cantidad', 'Nota'],
+    r.sinMaterial.map(s => `<tr><td>${esc(s.patio)}</td><td>${esc(s.escrito || s.impreso)}</td><td class="num">${cantidadPdf(s)}</td><td>${esc(s.nota)}</td></tr>`)));
+  if (r.dudosas.length) html += seccion('info', 'Lecturas dudosas', 'Cifras o palabras difíciles de leer. Compruébalas en el papel.', tabla(['Hoja', 'Patio', 'Fila', 'Leído', 'Nota'],
+    r.dudosas.map(s => `<tr><td>${s.hoja}</td><td>${esc(s.patio)}</td><td>${esc(s.impreso)}</td><td>${esc(s.escrito)} → ${esc(s.expr)}</td><td>${esc(s.nota)}</td></tr>`)));
+  if (r.patiosSinHoja.length) html += seccion('info', 'Patios que no venían en el PDF', 'Tienen datos en la app, pero no se han comparado.', tabla(['Patio', 'Total en la app'],
+    r.patiosSinHoja.map(s => `<tr><td>${esc(s.patio)}</td><td class="num">${kgPdf(s.kg)}</td></tr>`)));
+
+  html += `<details class="pdf-leido"><summary>Ver todo lo leído (${r.leido.length} apuntes)</summary>${tabla(['Hoja', 'Patio', 'Fila impresa', 'Escrito a mano', 'Material app', 'Columna', 'Kg'],
+    r.leido.map(s => `<tr><td>${s.hoja}</td><td>${esc(s.patio)}</td><td>${esc(s.impreso)}</td><td>${esc(s.escrito)}</td><td>${esc(s.material) || '—'}</td><td>${PDF_COLUMNAS[s.columna]}</td><td class="num">${cantidadPdf(s)}</td></tr>`))}</details>`;
+
+  document.getElementById('pdf-cuerpo').innerHTML = html;
+  document.getElementById('pdf-pie').style.display = 'flex';
+}
+
 </script>
 </body>
 </html>
