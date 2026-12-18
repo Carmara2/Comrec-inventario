@@ -504,6 +504,7 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
   .mes-bar select { flex: 1 1 140px; }
   .mes-bar .spacer { display: none; }
   .mes-bar .btn-danger { width: 100%; justify-content: center; padding: 10px; }
+  .mes-bar .btn-pdf { width: 100%; justify-content: center; padding: 10px; }
   /* Campos a 16px: evita el zoom automático del iPhone */
   .mes-bar select, .mes-bar input, .card-fields select, .card-fields input[type=text], .card-fields input[type=number] { font-size: 16px; padding: 9px 10px; }
   .tab-btn { padding: 10px 14px; }
@@ -588,6 +589,11 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
       <label>Año</label>
       <input id="inp-anyo" type="number" min="2020" max="2099" style="width:90px" onchange="onCambioMes()">
       <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm btn-pdf" onclick="abrirGuardarPdf()" title="Guarda el inventario escaneado en la carpeta Inventarios de Drive">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
+        Guardar PDF
+      </button>
+      <input type="file" id="inp-pdf" accept="application/pdf" style="display:none" onchange="onPdfElegido(this)">
       <button class="btn btn-danger btn-sm" onclick="bloquearMes()">
         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
         Inmobilizar mes
@@ -1629,6 +1635,58 @@ async function toggleMaterial(idx) {
     toast(`Material "${mat.nombre}" ${nuevoEstado ? 'activado' : 'desactivado'}`, 'success');
   } else {
     toast((data && data.error) || 'Error', 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// GUARDAR PDF DEL INVENTARIO EN DRIVE (carpeta "Inventarios")
+// ═══════════════════════════════════════════════════════
+const PDF_MAX_MB = 30;
+function abrirGuardarPdf() {
+  if (!mesSeleccionado || !anyoSeleccionado) { toast('Primero elige el mes y el año del inventario', 'error'); return; }
+  const inp = document.getElementById('inp-pdf');
+  inp.value = '';
+  inp.click();
+}
+function leerComoBase64(file) {
+  return new Promise((ok, ko) => {
+    const fr = new FileReader();
+    fr.onload = () => ok(String(fr.result).split(',')[1] || '');
+    fr.onerror = () => ko(new Error('No se pudo leer el archivo'));
+    fr.readAsDataURL(file);
+  });
+}
+async function onPdfElegido(inp) {
+  const file = inp.files && inp.files[0];
+  if (!file) return;
+  if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) { toast('El archivo tiene que ser un PDF', 'error'); return; }
+  if (file.size > PDF_MAX_MB * 1024 * 1024) { toast(`El PDF es muy grande (máximo ${PDF_MAX_MB} MB)`, 'error', 6000); return; }
+  const nombreMes = MESES_NOMBRES[mesSeleccionado];
+  if (!confirm(`¿Guardar "${file.name}" como inventario de ${nombreMes} ${anyoSeleccionado}?`)) return;
+  if (!getApiKey() && !pedirApiKey()) return;
+  mostrarLoading('Guardando PDF en Drive...');
+  try {
+    const pdf = await leerComoBase64(file);
+    const qs = new URLSearchParams({ accion: 'guardarPdf', key: getApiKey() }).toString();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 120000);
+    let res;
+    try {
+      const r = await fetch(`${API_URL}?${qs}`, {
+        method: 'POST', redirect: 'follow', signal: controller.signal,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ mes: mesSeleccionado, anyo: anyoSeleccionado, nombreOriginal: file.name, pdf })
+      });
+      res = JSON.parse(await r.text());
+    } finally { clearTimeout(timer); }
+    ocultarLoading();
+    if (esErrorClave(res)) { toast('🔒 Clave de acceso incorrecta. Cámbiala en Configuración.', 'error', 6000); return; }
+    if (!res || !res.ok) throw new Error((res && res.error) || 'Error al guardar');
+    toast(`✅ Guardado en Drive como "${res.nombre}". Claude lo comprobará y te avisará.`, 'success', 7000);
+  } catch (err) {
+    ocultarLoading();
+    const msg = err.name === 'AbortError' ? 'El servidor no responde. Prueba otra vez.' : err.message;
+    toast('❌ No se pudo guardar el PDF: ' + msg, 'error', 7000);
   }
 }
 </script>
