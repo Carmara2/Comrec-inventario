@@ -481,6 +481,54 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
 .mat-toggle.activo:hover { background: var(--rojo); color: #fff; }
 .mat-toggle.inactivo { background: #e8f5e8; color: var(--verde-btn); }
 .mat-toggle.inactivo:hover { background: var(--verde-btn); color: #fff; }
+/* ── RESPONSIVE (tablet y móvil) ───────────────────── */
+@media (max-width: 900px) {
+  body { display: block; }
+  #sidebar {
+    position: sticky; top: 0; width: 100%; min-height: 0;
+    flex-direction: row; align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  }
+  #sidebar .logo { padding: 6px 10px; border-bottom: none; flex-shrink: 0; }
+  #sidebar .logo img { height: 36px; width: auto !important; max-width: none !important; }
+  .sidebar-nav { display: flex; padding: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sidebar-nav::-webkit-scrollbar { display: none; }
+  .nav-label { display: none; }
+  .nav-item { padding: 16px 12px; border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; flex-shrink: 0; }
+  .nav-item.active { border-bottom-color: #4db8e8; }
+  #main { margin-left: 0; min-height: 0; }
+  #header { position: static; height: auto; min-height: 52px; padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
+  #header .btn { padding: 8px 12px; }
+  .section { padding: 14px 10px; }
+  .mes-bar { padding: 12px; gap: 8px 10px; }
+  .mes-bar select { flex: 1 1 140px; }
+  .mes-bar .spacer { display: none; }
+  .mes-bar .btn-danger { width: 100%; justify-content: center; padding: 10px; }
+  /* Campos a 16px: evita el zoom automático del iPhone */
+  .mes-bar select, .mes-bar input, .card-fields select, .card-fields input[type=text], .card-fields input[type=number] { font-size: 16px; padding: 9px 10px; }
+  .tab-btn { padding: 10px 14px; }
+  .patio-panel { padding: 12px 10px; }
+  .material-card { padding: 12px; }
+  .card-fields { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card-fields .field.material-sel, .card-fields .field.obs-field { grid-column: 1 / -1; }
+  .card-fields label { min-height: 0; margin-bottom: 2px; }
+  .peso-result { min-height: 0; }
+  .card-actions .btn { flex: 1; justify-content: center; padding: 10px; }
+  .tabla-wrap { padding: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tabla-inv { min-width: 520px; }
+  .patio-footer .btn { width: 100%; justify-content: center; padding: 12px; }
+  .historico-grid { grid-template-columns: 1fr; gap: 14px; }
+  .historico-detalle { padding: 12px; overflow-x: auto; }
+  #sec-materiales > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; gap: 14px !important; }
+  #mat-lista { height: auto !important; max-height: 60vh; }
+  #mat-nuevo-nombre, #mat-buscar { font-size: 16px !important; }
+  #toast { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+  #loading .loader-box { padding: 22px 28px; margin: 0 16px; }
+}
+@media (max-width: 480px) {
+  #header h2 { font-size: 0.92rem; }
+  .card-fields { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -712,6 +760,9 @@ body { font-family: var(--font-main); background: #dce8ee; color: var(--texto); 
     <label style="font-size:0.8rem;font-weight:600;color:var(--texto-suave);display:block;margin-bottom:6px">URL del Apps Script desplegado</label>
     <input id="inp-api-url" type="text" style="width:100%;padding:9px 12px;border:1.5px solid var(--borde);border-radius:6px;font-size:0.86rem;font-family:inherit;" placeholder="https://script.google.com/macros/s/...">
     <p style="font-size:0.75rem;color:var(--texto-suave);margin-top:8px">Esta URL se guarda en el navegador (localStorage).</p>
+    <label style="font-size:0.8rem;font-weight:600;color:var(--texto-suave);display:block;margin:16px 0 6px">Clave de acceso</label>
+    <input id="inp-api-key" type="password" autocomplete="off" style="width:100%;padding:9px 12px;border:1.5px solid var(--borde);border-radius:6px;font-size:0.86rem;font-family:inherit;" placeholder="Clave definida en el Apps Script">
+    <p style="font-size:0.75rem;color:var(--texto-suave);margin-top:8px">Se guarda solo en este navegador.</p>
     <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end;">
       <button class="btn btn-outline btn-sm" onclick="cerrarConfig()">Cancelar</button>
       <button class="btn btn-primary btn-sm" onclick="guardarConfig()">Guardar</button>
@@ -790,18 +841,48 @@ function cambiarPatio(idx) {
 }
 
 // ═══════════════════════════════════════════════════════
+// SEGURIDAD
+// ═══════════════════════════════════════════════════════
+// Escapa textos antes de insertarlos en el HTML (evita inyección de código)
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+// Clave de acceso: NO está en el código (el repositorio es público).
+// Se pide una vez en cada dispositivo y se guarda en ese navegador.
+const API_KEY_STORAGE = 'comrec_inventario_key';
+function getApiKey(){ try{ return localStorage.getItem(API_KEY_STORAGE)||''; }catch(e){ return ''; } }
+function setApiKey(k){ try{ localStorage.setItem(API_KEY_STORAGE,(k||'').trim()); }catch(e){} }
+function pedirApiKey(mensaje){
+  const k = prompt(mensaje || 'Introduce la clave de acceso de COMREC Inventario:');
+  if (k === null) return false;
+  setApiKey(k);
+  return true;
+}
+function esErrorClave(res){ return res && res.ok===false && /unauthori[sz]ed|clave/i.test(String(res.error||'')); }
+
+// ═══════════════════════════════════════════════════════
 // API CALLS
 // ═══════════════════════════════════════════════════════
-async function apiFetch(params) {
+async function apiFetch(params, _reintento) {
   if (!API_URL) { toast('Configura la URL del Apps Script primero', 'error'); return null; }
-  const qs = new URLSearchParams(params).toString();
+  const conClave = Object.assign({}, params);
+  const apiKey = getApiKey(); if (apiKey) conClave.key = apiKey;
+  const qs = new URLSearchParams(conClave).toString();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
     const r = await fetch(`${API_URL}?${qs}`, { redirect: 'follow', signal: controller.signal });
     clearTimeout(timer);
     const text = await r.text();
-    return JSON.parse(text);
+    const res = JSON.parse(text);
+    if (esErrorClave(res) && !_reintento) {
+      ocultarLoading();
+      const msg = getApiKey() ? 'La clave de acceso no es correcta. Vuelve a escribirla:' : undefined;
+      if (pedirApiKey(msg)) return apiFetch(params, true);
+      toast('🔒 Hace falta la clave de acceso', 'error', 5000);
+    } else if (esErrorClave(res)) {
+      toast('🔒 Clave de acceso incorrecta. Cámbiala en Configuración.', 'error', 6000);
+    }
+    return res;
   } catch (err) {
     clearTimeout(timer);
     if (err.name === 'AbortError') throw new Error('Sin respuesta del servidor (10s). Verifica que el despliegue de Apps Script es correcto.');
@@ -838,7 +919,8 @@ async function apiPost(body) {
         mes:        body.mes,
         anyo:       body.anyo,
         patio:      body.patio,
-        materiales: JSON.stringify(body.materiales || [])
+        materiales: JSON.stringify(body.materiales || []),
+        key:        getApiKey()
       };
       Object.entries(campos).forEach(([k, v]) => {
         const inp = document.createElement('input');
@@ -997,10 +1079,10 @@ function renderTabla() {
     totPend  += pendiente;
     const sel = filaEditandoIdx === i ? 'seleccionada' : '';
     return `<tr class="${sel}" onclick="seleccionarFila(${i})">
-      <td>${f.material}</td>
+      <td>${esc(f.material)}</td>
       <td class="num" style="text-align:right">${fmtKg(f.balas)}</td>
       <td class="num" style="text-align:right">${fmtKg(pendiente)}</td>
-      <td style="font-size:0.8rem;color:var(--texto-suave)">${f.obs || ''}</td>
+      <td style="font-size:0.8rem;color:var(--texto-suave)">${esc(f.obs || '')}</td>
       <td style="text-align:center;padding:6px 8px">
         <button onclick="event.stopPropagation();editarFila(${i})" title="Editar" style="background:none;border:none;cursor:pointer;color:var(--azul-claro);font-size:1rem;padding:0;line-height:1;" aria-label="Editar fila">✏️</button>
       </td>
@@ -1272,8 +1354,8 @@ async function cargarHistorico() {
     return;
   }
   lista.innerHTML = data.historico.map(h => `
-    <div class="mes-item" onclick="verMesHistorico(${h.mes}, ${h.anyo}, this)">
-      <span class="mes-nombre">${MESES_NOMBRES[h.mes]} ${h.anyo}</span>
+    <div class="mes-item" onclick="verMesHistorico(${Number(h.mes)||0}, ${Number(h.anyo)||0}, this)">
+      <span class="mes-nombre">${esc(MESES_NOMBRES[h.mes])} ${esc(h.anyo)}</span>
       <span class="badge-${h.bloqueado ? 'bloq' : 'open'}">${h.bloqueado ? 'Bloqueado' : 'Abierto'}</span>
     </div>
   `).join('');
@@ -1302,17 +1384,17 @@ async function verMesHistorico(mes, anyo, el) {
       totB += parseFloat(f.balas)||0;
       totP += pend;
       return `<tr>
-        <td>${f.material}</td>
+        <td>${esc(f.material)}</td>
         <td class="num">${fmtKg(parseFloat(f.balas)||0)}</td>
         <td class="num">${fmtKg(pend)}</td>
-        <td style="font-size:0.8rem;color:var(--texto-suave)">${f.observaciones||''}</td>
+        <td style="font-size:0.8rem;color:var(--texto-suave)">${esc(f.observaciones||'')}</td>
       </tr>`;
     }).join('');
 
     det.innerHTML += `
       <div style="margin-bottom:20px">
         <div style="font-weight:700;color:var(--azul-oscuro);font-size:0.9rem;margin-bottom:8px;padding:6px 10px;background:var(--verde-claro);border-radius:6px;">
-          ${patio}
+          ${esc(patio)}
         </div>
         <table class="tabla-inv">
           <thead><tr>
@@ -1418,6 +1500,7 @@ async function exportarExcelMes(mes, anyo, datosLocales) {
 // ═══════════════════════════════════════════════════════
 function abrirConfig() {
   document.getElementById('inp-api-url').value = API_URL;
+  document.getElementById('inp-api-key').value = getApiKey();
   document.getElementById('modal-config').style.display = 'flex';
 }
 function cerrarConfig() {
@@ -1428,6 +1511,7 @@ function guardarConfig() {
   if (!url) { toast('Introduce una URL válida', 'error'); return; }
   API_URL = url;
   localStorage.setItem('comrec_api_url', url);
+  setApiKey(document.getElementById('inp-api-key').value);
   cerrarConfig();
   toast('URL guardada correctamente', 'success');
   cargarMateriales();
@@ -1486,7 +1570,7 @@ function renderListaMateriales(filtro = '') {
   contenedor.innerHTML = lista.map((m, i) => {
     const idx = materialesCompletos.indexOf(m);
     return `<div class="mat-item">
-      <span class="mat-nombre ${m.activo ? '' : 'inactivo'}">${m.nombre}</span>
+      <span class="mat-nombre ${m.activo ? '' : 'inactivo'}">${esc(m.nombre)}</span>
       <button class="mat-toggle ${m.activo ? 'activo' : 'inactivo'}" onclick="toggleMaterial(${idx})">
         ${m.activo ? 'Desactivar' : 'Activar'}
       </button>
