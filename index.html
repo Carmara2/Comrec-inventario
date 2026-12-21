@@ -1792,12 +1792,12 @@ function renderDiscrepancias() {
     return;
   }
   const pend = discrepancias.filter(d => d.estado !== 'Resuelta').length;
-  let html = `<p class="disc-resumen">${pend} pendiente${pend === 1 ? '' : 's'} de ${discrepancias.length}${discBloqueado ? ' · Mes inmobilizado: solo se puede dejar lo de la app' : ''}</p>`;
+  let html = `<p class="disc-resumen">${pend} pendiente${pend === 1 ? '' : 's'} de ${discrepancias.length}${discBloqueado ? ' · Mes inmobilizado: aquí sí se puede corregir' : ''}</p>`;
   html += discrepancias.map((d, i) => {
     const resuelta = d.estado === 'Resuelta';
     const col = COLUMNA_TXT[String(d.columna).toLowerCase()] || d.columna || '';
     const hayHoja = d.hoja !== '' && d.hoja !== null && !isNaN(Number(d.hoja));
-    const sinCambio = discBloqueado ? 'disabled' : '';
+    const sinCambio = '';
     return `<div class="disc-item ${resuelta ? 'resuelta' : ''}">
       <div class="disc-tit">${esc(d.patio)} · ${esc(d.material)}${col ? `<span class="disc-tag">${esc(col)}</span>` : ''}${d.tipo ? `<span class="disc-tag tipo">${esc(d.tipo)}</span>` : ''}</div>
       <div class="disc-kg">Hoja: <b>${kgDisc(d.hoja)}</b> · App: <b>${kgDisc(d.app)}</b> · Diferencia: <b>${kgDisc(d.diferencia)}</b></div>
